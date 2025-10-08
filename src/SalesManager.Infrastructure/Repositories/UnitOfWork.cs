@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Caching.Memory;
 using SalesManager.Domain.Interfaces;
 using SalesManager.Infrastructure.Data;
 
@@ -9,12 +10,12 @@ public class UnitOfWork : IUnitOfWork
     private readonly SalesManagerDbContext _context;
     private IDbContextTransaction? _transaction;
 
-    public UnitOfWork(SalesManagerDbContext context)
+    public UnitOfWork(SalesManagerDbContext context, IMemoryCache cache)
     {
         _context = context;
         Users = new UserRepository(_context);
         Customers = new CustomerRepository(_context);
-        Products = new ProductRepository(_context);
+        Products = new ProductRepository(_context, cache);
         Sales = new SaleRepository(_context);
     }
 

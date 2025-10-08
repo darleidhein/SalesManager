@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SalesManager.Api.Configuration;
+using SalesManager.Api.Middlewares;
 using SalesManager.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowReactApp");
+
+// Global Exception Handler - deve vir antes de UseAuthentication
+app.UseGlobalExceptionHandler();
 
 using (var scope = app.Services.CreateScope())
 {

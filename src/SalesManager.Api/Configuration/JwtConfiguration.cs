@@ -31,6 +31,38 @@ public static class JwtConfiguration
                 ValidateLifetime = true,
                 ClockSkew = TimeSpan.Zero
             };
+
+            // Customiza as respostas de erro de autenticação
+            options.Events = new JwtBearerEvents
+            {
+                OnChallenge = context =>
+                {
+                    // Evita a resposta padrão
+                    context.HandleResponse();
+
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    context.Response.ContentType = "application/json";
+
+                    var result = System.Text.Json.JsonSerializer.Serialize(new 
+                    { 
+                        mensagem = "Token de autenticação inválido ou expirado" 
+                    });
+
+                    return context.Response.WriteAsync(result);
+                },
+                OnForbidden = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    context.Response.ContentType = "application/json";
+
+                    var result = System.Text.Json.JsonSerializer.Serialize(new 
+                    { 
+                        mensagem = "Você não tem permissão para acessar este recurso" 
+                    });
+
+                    return context.Response.WriteAsync(result);
+                }
+            };
         });
 
         services.AddAuthorization();

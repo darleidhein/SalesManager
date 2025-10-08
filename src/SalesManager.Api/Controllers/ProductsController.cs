@@ -19,19 +19,18 @@ public class ProductsController : ControllerBase
         _mediator = mediator;
     }
 
+    /// <summary>
+    /// Retorna todos os produtos
+    /// </summary>
     [HttpGet]
+    [ProducesResponseType(typeof(IEnumerable<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAllProducts()
     {
-        try
-        {
-            var query = new GetAllProductsQuery();
-            var products = await _mediator.Send(query);
-            return Ok(products);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var query = new GetAllProductsQuery();
+        var products = await _mediator.Send(query);
+        return Ok(products);
     }
 
     /// <summary>
@@ -39,178 +38,152 @@ public class ProductsController : ControllerBase
     /// Retorna lista de categorias disponíveis
     /// </summary>
     [HttpGet("categories")]
+    [ProducesResponseType(typeof(IEnumerable<string>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<string>>> GetProductCategories()
     {
-        try
-        {
-            var query = new GetProductCategoriesQuery();
-            var categories = await _mediator.Send(query);
-            return Ok(categories);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var query = new GetProductCategoriesQuery();
+        var categories = await _mediator.Send(query);
+        return Ok(categories);
     }
 
+    /// <summary>
+    /// Retorna produtos paginados
+    /// </summary>
     [HttpGet("paged")]
+    [ProducesResponseType(typeof(PagedResult<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<PagedResult<ProductDto>>> GetProductsPaged(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
-        try
+        var query = new GetProductsPagedQuery
         {
-            var query = new GetProductsPagedQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
-            var pagedProducts = await _mediator.Send(query);
-            return Ok(pagedProducts);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+            Page = page,
+            PageSize = pageSize
+        };
+        var pagedProducts = await _mediator.Send(query);
+        return Ok(pagedProducts);
     }
 
+    /// <summary>
+    /// Retorna apenas produtos ativos
+    /// </summary>
     [HttpGet("active")]
+    [ProducesResponseType(typeof(IEnumerable<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetActiveProducts()
     {
-        try
-        {
-            var query = new GetActiveProductsQuery();
-            var products = await _mediator.Send(query);
-            return Ok(products);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var query = new GetActiveProductsQuery();
+        var products = await _mediator.Send(query);
+        return Ok(products);
     }
 
+    /// <summary>
+    /// Retorna produtos com estoque baixo
+    /// </summary>
     [HttpGet("low-stock")]
+    [ProducesResponseType(typeof(IEnumerable<ProductDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetLowStockProducts()
     {
-        try
-        {
-            var query = new GetLowStockProductsQuery();
-            var products = await _mediator.Send(query);
-            return Ok(products);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var query = new GetLowStockProductsQuery();
+        var products = await _mediator.Send(query);
+        return Ok(products);
     }
 
+    /// <summary>
+    /// Retorna um produto específico por ID
+    /// </summary>
     [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ProductDto>> GetProduct(Guid id)
     {
-        try
+        var query = new GetProductByIdQuery { Id = id };
+        var product = await _mediator.Send(query);
+        if (product == null)
         {
-            var query = new GetProductByIdQuery { Id = id };
-            var product = await _mediator.Send(query);
-            if (product == null)
-            {
-                return NotFound(new { message = "Product not found" });
-            }
-            return Ok(product);
+            return NotFound(new { mensagem = "Product not found" });
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(product);
     }
 
+    /// <summary>
+    /// Cria um novo produto
+    /// </summary>
     [HttpPost]
+    [ProducesResponseType(typeof(ProductDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ProductDto>> CreateProduct([FromBody] CreateProductDto createProductDto)
     {
-        try
+        var command = new CreateProductCommand
         {
-            var command = new CreateProductCommand
-            {
-                Name = createProductDto.Name,
-                Description = createProductDto.Description,
-                Price = createProductDto.Price,
-                StockQuantity = createProductDto.StockQuantity,
-                Category = createProductDto.Category,
-                Brand = createProductDto.Brand,
-                Sku = createProductDto.Sku,
-                MinStockLevel = createProductDto.MinStockLevel
-            };
+            Name = createProductDto.Name,
+            Description = createProductDto.Description,
+            Price = createProductDto.Price,
+            StockQuantity = createProductDto.StockQuantity,
+            Category = createProductDto.Category,
+            Brand = createProductDto.Brand,
+            Sku = createProductDto.Sku,
+            MinStockLevel = createProductDto.MinStockLevel
+        };
 
-            var product = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var product = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
     }
 
+    /// <summary>
+    /// Atualiza um produto existente
+    /// </summary>
     [HttpPut("{id}")]
+    [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ProductDto>> UpdateProduct(Guid id, [FromBody] UpdateProductDto updateProductDto)
     {
-        try
+        var command = new UpdateProductCommand
         {
-            var command = new UpdateProductCommand
-            {
-                Id = id,
-                Name = updateProductDto.Name,
-                Description = updateProductDto.Description,
-                Price = updateProductDto.Price,
-                StockQuantity = updateProductDto.StockQuantity,
-                Category = updateProductDto.Category,
-                Brand = updateProductDto.Brand,
-                Sku = updateProductDto.Sku,
-                IsActive = updateProductDto.IsActive,
-                MinStockLevel = updateProductDto.MinStockLevel
-            };
+            Id = id,
+            Name = updateProductDto.Name,
+            Description = updateProductDto.Description,
+            Price = updateProductDto.Price,
+            StockQuantity = updateProductDto.StockQuantity,
+            Category = updateProductDto.Category,
+            Brand = updateProductDto.Brand,
+            Sku = updateProductDto.Sku,
+            IsActive = updateProductDto.IsActive,
+            MinStockLevel = updateProductDto.MinStockLevel
+        };
 
-            var product = await _mediator.Send(command);
-            return Ok(product);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var product = await _mediator.Send(command);
+        return Ok(product);
     }
 
+    /// <summary>
+    /// Exclui um produto
+    /// </summary>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult> DeleteProduct(Guid id)
     {
-        try
-        {
-            var command = new DeleteProductCommand { Id = id };
-            var result = await _mediator.Send(command);
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var command = new DeleteProductCommand { Id = id };
+        await _mediator.Send(command);
+        return NoContent();
     }
-
-    // TODO: Implement CheckSkuExistsQueryHandler
 }

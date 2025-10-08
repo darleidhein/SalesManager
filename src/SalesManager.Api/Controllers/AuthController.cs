@@ -16,27 +16,25 @@ public class AuthController : ControllerBase
         _mediator = mediator;
     }
 
+    /// <summary>
+    /// Realiza o login do usuário
+    /// </summary>
+    /// <param name="loginDto">Credenciais de login</param>
+    /// <returns>Token JWT de autenticação</returns>
     [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto loginDto)
     {
-        try
-        {
-            var command = new LoginCommand 
-            { 
-                Username = loginDto.Username, 
-                Password = loginDto.Password 
-            };
-            var response = await _mediator.Send(command);
-            return Ok(response);
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Unauthorized(new { message = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var command = new LoginCommand 
+        { 
+            Username = loginDto.Username, 
+            Password = loginDto.Password 
+        };
+        var response = await _mediator.Send(command);
+        return Ok(response);
     }
 
 }

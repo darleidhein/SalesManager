@@ -1,4 +1,6 @@
+using FluentValidation;
 using MediatR;
+using SalesManager.Api.Behaviors;
 using SalesManager.Domain.Interfaces;
 using SalesManager.Infrastructure.Mappings;
 using SalesManager.Infrastructure.Repositories;
@@ -11,6 +13,12 @@ public static class DependencyInjectionConfiguration
     {
         // Add MediatR
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+
+        // Add MediatR Behaviors
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
+        // Add FluentValidation
+        services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
         // Add AutoMapper
         services.AddAutoMapper(typeof(UserMappingProfile));
