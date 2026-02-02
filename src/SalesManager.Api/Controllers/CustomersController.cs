@@ -1,9 +1,15 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SalesManager.Api.Commands.Customers;
-using SalesManager.Domain.Common;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.Commands.Customers.CreateCustomer;
+using SalesManager.Application.Commands.Customers.UpdateCustomer;
+using SalesManager.Application.Commands.Customers.DeleteCustomer;
+using SalesManager.Application.Queries.Customers.GetAllCustomers;
+using SalesManager.Application.Queries.Customers.GetCustomerById;
+using SalesManager.Application.Queries.Customers.GetCustomersPaged;
+using SalesManager.Application.Queries.Customers.GetActiveCustomers;
+using SalesManager.Application.Common;
+using SalesManager.Application.DTOs;
 
 namespace SalesManager.Api.Controllers;
 

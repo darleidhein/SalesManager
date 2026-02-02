@@ -1,7 +1,5 @@
 using FluentAssertions;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SalesManager.Api.Commands.Customers;
-using SalesManager.Api.Validators.Customers;
+using SalesManager.Application.Commands.Customers.UpdateCustomer;
 
 namespace SalesManager.Tests.Validators;
 

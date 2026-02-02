@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.DTOs;
 using SalesManager.Domain.Entities;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Data;
+using SalesManager.Application.Interfaces;
 
 namespace SalesManager.Infrastructure.Repositories;
 
@@ -12,11 +11,16 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     {
     }
 
-    /// <summary>
-    /// 🚀 OTIMIZADO - Usa projection ao invés de Include
-    /// 50-70% mais rápido que GetSalesByDateRangeAsync
-    /// Reduz significativamente o volume de dados trafegados
-    /// </summary>
+    public override async Task<IEnumerable<Sale>> GetAllAsync()
+    {
+        return await _dbSet
+            .AsNoTracking()
+            .Include(s => s.Customer)
+            .Include(s => s.User)
+            .OrderByDescending(s => s.SaleDate)
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<SaleListDto>> GetSalesListOptimizedAsync(
         DateTime? startDate = null,
         DateTime? endDate = null)
@@ -36,9 +40,9 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
                 SaleDate = s.SaleDate,
                 TotalAmount = s.TotalAmount,
                 Status = s.Status,
-                CustomerName = s.Customer.Name,    // Apenas o nome - não traz toda a entidade Customer
-                UserName = s.User.FullName,        // Apenas o nome - não traz toda a entidade User
-                ItemCount = s.SaleItems.Count      // Apenas contagem - não traz todos os items
+                CustomerName = s.Customer.Name,
+                UserName = s.User.FullName,
+                ItemCount = s.SaleItems.Count
             })
             .OrderByDescending(s => s.SaleDate)
             .ToListAsync();
@@ -47,7 +51,7 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     public async Task<IEnumerable<Sale>> GetSalesByCustomerAsync(Guid customerId)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 30-40% mais rápido em queries pesadas com includes
+            .AsNoTracking()
             .Include(s => s.Customer)
             .Include(s => s.User)
             .Include(s => s.SaleItems)
@@ -60,7 +64,7 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     public async Task<IEnumerable<Sale>> GetSalesByUserAsync(Guid userId)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Listagem read-only
+            .AsNoTracking()
             .Include(s => s.Customer)
             .Include(s => s.User)
             .Include(s => s.SaleItems)
@@ -73,7 +77,7 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     public async Task<IEnumerable<Sale>> GetSalesByDateRangeAsync(DateTime startDate, DateTime endDate)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Relatórios são read-only
+            .AsNoTracking()
             .Include(s => s.Customer)
             .Include(s => s.User)
             .Include(s => s.SaleItems)
@@ -86,7 +90,7 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     public async Task<Sale?> GetSaleWithItemsAsync(Guid saleId)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Visualização de detalhes - read-only
+            .AsNoTracking()
             .Include(s => s.Customer)
             .Include(s => s.User)
             .Include(s => s.SaleItems)
@@ -97,7 +101,7 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
     public async Task<decimal> GetTotalSalesAmountAsync(DateTime? startDate = null, DateTime? endDate = null)
     {
         var query = _dbSet
-            .AsNoTracking() // 🚀 Agregação não precisa materializar entidades
+            .AsNoTracking()
             .Where(s => s.Status == "Completed");
 
         if (startDate.HasValue)
@@ -106,7 +110,6 @@ public class SaleRepository : Repository<Sale>, ISaleRepository
         if (endDate.HasValue)
             query = query.Where(s => s.SaleDate <= endDate.Value);
 
-        // 🚀 EF traduz para SUM direto no SQL - super eficiente
         return await query.SumAsync(s => s.TotalAmount);
     }
 }

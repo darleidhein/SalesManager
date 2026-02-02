@@ -1,8 +1,14 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SalesManager.Api.Commands.Sales;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.Commands.Sales.CreateSale;
+using SalesManager.Application.Queries.Sales.GetAllSales;
+using SalesManager.Application.Queries.Sales.GetSaleById;
+using SalesManager.Application.Queries.Sales.GetSalesByCustomer;
+using SalesManager.Application.Queries.Sales.GetSalesByUser;
+using SalesManager.Application.Queries.Sales.GetSalesByDateRange;
+using SalesManager.Application.Queries.Sales.GetSalesListOptimized;
+using SalesManager.Application.DTOs;
 using System.Security.Claims;
 
 namespace SalesManager.Api.Controllers;

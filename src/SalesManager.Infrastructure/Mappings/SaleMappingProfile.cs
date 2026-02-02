@@ -1,5 +1,5 @@
 using AutoMapper;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.DTOs;
 using SalesManager.Domain.Entities;
 
 namespace SalesManager.Infrastructure.Mappings;
@@ -9,7 +9,9 @@ public class SaleMappingProfile : Profile
     public SaleMappingProfile()
     {
         CreateMap<Sale, SaleDto>()
-            .ForMember(dest => dest.SaleItems, opt => opt.MapFrom(src => src.SaleItems));
+            .ForMember(dest => dest.SaleItems, opt => opt.MapFrom(src => src.SaleItems))
+            .ForMember(dest => dest.Customer, opt => opt.MapFrom(src => src.Customer))
+            .ForMember(dest => dest.User, opt => opt.MapFrom(src => src.User));
 
         CreateMap<SaleItem, SaleItemDto>();
 

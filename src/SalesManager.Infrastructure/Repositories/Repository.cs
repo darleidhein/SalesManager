@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SalesManager.Domain.Common;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Data;
+using SalesManager.Application.Interfaces;
+using SalesManager.Application.Common;
 using System.Linq.Expressions;
 
 namespace SalesManager.Infrastructure.Repositories;
@@ -25,7 +25,7 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
     public virtual async Task<IEnumerable<T>> GetAllAsync()
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 30-40% mais rápido - não precisa rastrear mudanças
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -33,11 +33,11 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 10;
-        if (pageSize > 100) pageSize = 100; // Limite máximo para evitar sobrecarga
+        if (pageSize > 100) pageSize = 100;
 
         var totalCount = await _dbSet.CountAsync();
         var items = await _dbSet
-            .AsNoTracking() // 🚀 Otimizado para leitura paginada
+            .AsNoTracking()
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
@@ -48,7 +48,7 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
     public virtual async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Queries de busca são read-only
+            .AsNoTracking()
             .Where(predicate)
             .ToListAsync();
     }

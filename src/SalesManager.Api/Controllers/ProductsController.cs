@@ -1,9 +1,17 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SalesManager.Api.Commands.Products;
-using SalesManager.Domain.Common;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.Commands.Products.CreateProduct;
+using SalesManager.Application.Commands.Products.UpdateProduct;
+using SalesManager.Application.Commands.Products.DeleteProduct;
+using SalesManager.Application.Queries.Products.GetAllProducts;
+using SalesManager.Application.Queries.Products.GetProductById;
+using SalesManager.Application.Queries.Products.GetProductsPaged;
+using SalesManager.Application.Queries.Products.GetActiveProducts;
+using SalesManager.Application.Queries.Products.GetLowStockProducts;
+using SalesManager.Application.Queries.Products.GetProductCategories;
+using SalesManager.Application.Common;
+using SalesManager.Application.DTOs;
 
 namespace SalesManager.Api.Controllers;
 

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SalesManager.Domain.Entities;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Data;
+using SalesManager.Application.Interfaces;
 
 namespace SalesManager.Infrastructure.Repositories;
 
@@ -19,14 +18,14 @@ public class CustomerRepository : Repository<Customer>, ICustomerRepository
     public async Task<bool> EmailExistsAsync(string email)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Verificação não precisa rastrear
+            .AsNoTracking()
             .AnyAsync(c => c.Email == email);
     }
 
     public async Task<IEnumerable<Customer>> GetActiveCustomersAsync()
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Listagem read-only
+            .AsNoTracking()
             .Where(c => c.IsActive)
             .ToListAsync();
     }

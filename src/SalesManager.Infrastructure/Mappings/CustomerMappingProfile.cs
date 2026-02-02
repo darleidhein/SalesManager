@@ -1,5 +1,6 @@
 using AutoMapper;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.DTOs;
+using SalesManager.Application.Commands.Customers.CreateCustomer;
 using SalesManager.Domain.Entities;
 
 namespace SalesManager.Infrastructure.Mappings;
@@ -10,7 +11,9 @@ public class CustomerMappingProfile : Profile
     {
         CreateMap<Customer, CustomerDto>();
 
-        CreateMap<CustomerDto, Customer>()
+        CreateMap<CreateCustomerCommand, Customer>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
             .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
             .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore())
             .ForMember(dest => dest.Sales, opt => opt.Ignore());

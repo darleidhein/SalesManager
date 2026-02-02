@@ -1,10 +1,8 @@
 using FluentAssertions;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using SalesManager.Api.Commands.Customers;
-using SalesManager.Api.Handlers.Customers;
+using SalesManager.Application.Commands.Customers.DeleteCustomer;
+using SalesManager.Application.Interfaces;
 using SalesManager.Domain.Entities;
-using SalesManager.Domain.Interfaces;
 
 namespace SalesManager.Tests.Handlers;
 

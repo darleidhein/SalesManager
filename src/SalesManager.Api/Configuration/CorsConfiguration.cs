@@ -8,7 +8,7 @@ public static class CorsConfiguration
         {
             options.AddPolicy("AllowReactApp", policy =>
             {
-                policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
+                policy.WithOrigins("http://localhost:3000", "http://localhost:5173", "http://localhost:4200")
                       .AllowAnyHeader()
                       .AllowAnyMethod()
                       .AllowCredentials();

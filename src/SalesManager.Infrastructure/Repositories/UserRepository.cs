@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SalesManager.Domain.Entities;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Data;
+using SalesManager.Application.Interfaces;
 
 namespace SalesManager.Infrastructure.Repositories;
 
@@ -24,14 +23,14 @@ public class UserRepository : Repository<User>, IUserRepository
     public async Task<bool> UsernameExistsAsync(string username)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Verificação não precisa rastrear
+            .AsNoTracking()
             .AnyAsync(u => u.Username == username);
     }
 
     public async Task<bool> EmailExistsAsync(string email)
     {
         return await _dbSet
-            .AsNoTracking() // 🚀 Verificação não precisa rastrear
+            .AsNoTracking()
             .AnyAsync(u => u.Email == email);
     }
 }

@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using SalesManager.Api.Commands.Auth;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.Commands.Auth.Login;
+using SalesManager.Application.DTOs;
 
 namespace SalesManager.Api.Controllers;
 

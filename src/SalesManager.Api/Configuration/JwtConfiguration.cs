@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using SalesManager.Infrastructure.Services;
+using SalesManager.Application.Interfaces;
+using SalesManager.Infrastructure.ExternalServices;
 using System.Text;
 
 namespace SalesManager.Api.Configuration;
@@ -66,7 +67,7 @@ public static class JwtConfiguration
         });
 
         services.AddAuthorization();
-        services.AddScoped<JwtService>();
+        // JwtService registrado em Infrastructure.DependencyInjection
 
         return services;
     }

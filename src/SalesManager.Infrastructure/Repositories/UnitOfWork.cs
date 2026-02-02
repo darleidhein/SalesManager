@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Caching.Memory;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Data;
+using SalesManager.Application.Interfaces;
 
 namespace SalesManager.Infrastructure.Repositories;
 

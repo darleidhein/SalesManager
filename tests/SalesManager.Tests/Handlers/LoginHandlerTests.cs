@@ -1,13 +1,11 @@
 using AutoMapper;
 using FluentAssertions;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using SalesManager.Api.Commands.Auth;
-using SalesManager.Api.Handlers.Auth;
-using SalesManager.Domain.DTOs;
+using SalesManager.Application.Commands.Auth.Login;
+using SalesManager.Application.DTOs;
+using SalesManager.Application.Interfaces;
 using SalesManager.Domain.Entities;
-using SalesManager.Domain.Interfaces;
-using SalesManager.Infrastructure.Services;
+using SalesManager.Infrastructure.ExternalServices;
 
 namespace SalesManager.Tests.Handlers;
 
